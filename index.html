@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Denisa: mapa firiem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pracovná databáza, vecná, rýchlo čitateľná
+   IDEA: náborová nástenka, každá firma je karta s farebným signálom
+   PICTURE: pás so súhrnom, matica segment x typ ako živý prehľad
+   COLOUR and TYPE: navy pás, zelená/žltá/sivá pre stav, Red Hat
+   LAYOUT: súhrn hore, filtre, tabuľka, agentúry na konci */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0e1424);--card:light-dark(#fff,#151d33);--ink:light-dark(#0e1730,#e8ecf7);--mute:light-dark(#5b6680,#9aa6c4);--line:light-dark(#e2e6ef,#26304a);--navy:#0b1433;--g:#1f9d63;--y:#e0a210;--w:#9aa3b5;--acc:#3b4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:var(--navy);color:#e8ecf7}
+.top h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;max-width:900px}
+.top p{color:#b8c2de;max-width:760px;margin:12px 0 0}
+.wrap{max-width:1240px;margin:0 auto}
+.matrix{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:2px;margin-top:28px;background:#1c2752;border-radius:12px;overflow:hidden}
+.matrix div{background:#111b40;padding:10px 12px;font-size:14px}
+.matrix .h{color:#9aa6c4;font-size:13px}
+.matrix .n{font:600 22px "Red Hat Display",sans-serif;text-align:right}
+.dots{display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}
+.d{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.d.g{background:var(--g)}.d.y{background:var(--y)}.d.w{background:var(--w)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#b8c2de}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar input,.bar select{font:16px "Red Hat Text",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.bar input{flex:1 1 220px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:500 15px "Red Hat Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:focus-visible,.bar input:focus-visible,.bar select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th{text-align:left;font:600 13px "Red Hat Text",sans-serif;color:var(--mute);padding:12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tr:last-child td{border-bottom:0}
+.firm{font-weight:600}
+.firm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:light-dark(#eef1fb,#1f2a4a);white-space:nowrap}
+.st{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;font-size:14px}
+.warn{color:#c2410c;font-weight:600}
+td a{color:var(--acc);overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.ag div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+.ag b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.matrix{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}.matrix div{padding:8px}.count{margin-left:0;width:100%}}
+.tw{overflow-x:auto;border-radius:12px}.tw table{min-width:1180px}@media(max-width:600px){.tw table{min-width:0}}
+.cp{display:block;font:14px "Red Hat Text",sans-serif;color:var(--acc);background:none;border:1px dashed var(--line);border-radius:6px;padding:3px 6px;margin:2px 0;cursor:copy;text-align:left;overflow-wrap:anywhere}.cp:hover{border-color:var(--acc)}
+.crm{display:grid;gap:6px;min-width:190px}
+.crm select,.crm input,.crm textarea{font:14px "Red Hat Text",sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.crm textarea{min-height:52px;resize:vertical}
+.crm .sv{font-size:12px;color:var(--mute);min-height:1em}
+.crm[data-s=oslovena] select{border-color:var(--acc)}.crm[data-s=pohovor] select,.crm[data-s=ponuka] select{border-color:var(--g);font-weight:600}.crm[data-s=zamietnuta] select{opacity:.6}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pipe span{background:#111b40;border-radius:999px;padding:6px 12px;font-size:13px;color:#c9d2ec}.pipe b{color:#fff;margin-left:4px}
+.sync{font-size:13px;color:var(--mute)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;min-height:44px;font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1 id="ttl">Denisa: 37 schválených firiem s kontaktmi na vedenie a HR</h1>
+<p>Bratislava a remote, pracovná zmluva, bez víkendov. Firmy s ⚠ sú vyradené. Kontakty overené k 27. 11. 2026 cez LinkedIn, obchodný register, výročné správy a weby firiem.</p>
+<div class="matrix" id="mx"></div>
+<div class="pipe" id="pipe"></div>
+<div class="legend"><span><i class="d g"></i>nabera, relevantný inzerát za 3 mesiace</span><span><i class="d y"></i>nabera, ale dátum neuvedený alebo iná pozícia</span><span><i class="d w"></i>teraz nenabera alebo neoverené</span></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="bar">
+<input id="q" type="search" placeholder="Hľadať firmu alebo meno" aria-label="Hľadať">
+<select id="seg" aria-label="Segment"></select>
+<button class="chip" data-f="typ" data-v="Korporát" aria-pressed="false">Korporát</button>
+<button class="chip" data-f="typ" data-v="SMB" aria-pressed="false">SMB</button>
+<button class="chip" data-f="st" data-v="g" aria-pressed="false">Iba nabera</button>
+<select id="ps" aria-label="Môj postup"><option value="">Každý postup</option></select>
+<button class="btn" id="csv" hidden>Export CSV</button>
+<button class="chip" id="bak">Záloha</button>
+<label class="chip" style="display:inline-flex;align-items:center">Obnoviť<input id="res" type="file" accept=".json" hidden></label>
+<span class="count" id="cnt"></span>
+</div>
+<div class="tw"><table class="stack"><thead><tr><th>Firma</th><th>Stav</th><th>CEO / vedenie</th><th>HR / nábor</th><th>E-mail</th><th>Signál náboru</th><th>Môj postup</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note"><span class="sync" id="sync"></span></p>
+<p class="note">E-mail: <b>✔ overený</b> = adresa alebo formát zverejnený samotnou firmou. <b>odvodený</b> = štandardný formát firmy, pred odoslaním over. Kde je pomlčka, odporúčam LinkedIn správu alebo všeobecný kontakt firmy.</p>
+
+</div></main>
+
+<script>
+{
+const S={1:"1 SSC procurement a P2P",2:"2 B2B order a sales support",3:"3 Francúzske firmy v SK",4:"4 Lokalizácia a AI linguist",5:"5 Verejný sektor BA",6:"6 Personálne agentúry"};
+const L="https://www.linkedin.com/in/";
+const R=[
+{seg:1,typ:"Korporát",n:"KONE Business Services",loc:"BA, Tomášikova",st:"g",sig:"3 FR inzeráty: Process Associate FR od 1 550 €, Logistics Order Management FR 1 800 €, People & Communication FR od 1 450 €.",
+ ceo:["Jana Kopaskova","Head of KONE Business Services, Europe",L+"jana-kopaskova-60192549/"],
+ hr:[["Barbora Molcová","Talent & Culture Manager, Europe",L+"barbora-molcov%C3%A1-0050b411b/"],["Lenka Halmiova","People & Communications Generalist, KBS",L+"lenka-halmiova-99937a22a/"]],
+ mail:"jana.kopaskova@kone.com, barbora.molcova@kone.com, lenka.halmiova@kone.com (✔ formát overený)"},
+{seg:1,typ:"Korporát",n:"Accenture",loc:"BA",st:"y",sig:"Procurement Practice Senior Analyst with French, FR B2+. Bývalý zamestnávateľ.",
+ ceo:["Tomas Volek","Country Managing Director, Slovakia",L+"tomas-volek-931200/"],
+ hr:[["Veronika Gandžalová","Recruitment Team Lead SK & HU",L+"veronika-gand%C5%BEalov%C3%A1-609b13b8/"],["Andrej Orban","Country Recruiting Lead BG, CZ, HU, SK",L+"andrej-orban-4b504018/"]],
+ mail:"tomas.volek@accenture.com, veronika.gandzalova@accenture.com, andrej.orban@accenture.com (✔ formát overený)"},
+{seg:1,typ:"Korporát",n:"Amazon (Finance Ops + Amazon Business)",loc:"BA, Mlynské nivy",st:"g",sig:"Finance Support FR + EN cez Talent Solutions od 1 575 €; Senior Finance Analyst FR (AWS); Account Manager French Speaker (Amazon Business).",
+ ceo:["Mária Malovcová","konateľka Amazon /Slovakia/ s.r.o. (register)","https://www.foaf.sk/firmy/113159"],
+ hr:[["Norbert Macko","Sr. HRBP & HR Site Lead",L+"norbert-macko-043a6631/"]],
+ mail:""},
+{seg:1,typ:"Korporát",n:"Henkel GBS",loc:"BA",st:"w",sig:"F-OTC Specialist AR with French (6/2026), mimo 3 mesiacov.",
+ ceo:["Christian Schulz","President Henkel Slovensko, Head of GBS Bratislava","https://www.linkedin.com/search/results/people/?keywords=Christian%20Schulz%20Henkel"],
+ hr:[["Petra Mančic","Senior HR Specialist",L+"%E2%9C%AF-petra-man%C4%8Dic-liskayov%C3%A1-mgr-%E2%9C%AF-3467963b/"]],
+ mail:"christian.schulz@henkel.com, petra.mancic@henkel.com, záloha petra.liskayova@henkel.com (✔ formát overený)"},
+{seg:1,typ:"Korporát",n:"Marlink",loc:"BA, Lamačská",st:"w",sig:"Order to Invoice Analyst, French speaker (uzávierka 4/2026).",
+ ceo:null,
+ hr:[["Alena Drobná","zdieľa nábor do Customer Financial Services, rolu over","https://sk.linkedin.com/in/avalovicova"]],
+ mail:""},
+{seg:1,typ:"Korporát",n:"Orange Business (SSC)",loc:"BA",st:"w",sig:"P2P a S2C pozície s FR ako výhodou (12/2025, 3/2026).",
+ ceo:["Jerome Texier","Head of Orange Business Slovakia Competency and Support Center",L+"jerometexierba/"],
+ hr:[["Zuzana Švecová","HR People Partner at Orange, entitu over",L+"zuzanastainigerova/"]],
+ mail:"jerome.texier@orange.com, zuzana.svecova@orange.com, záloha zuzana.stainigerova@orange.com (✔ formát overený)"},
+{seg:1,typ:"Korporát",n:"Adient Business Center",loc:"BA, Štúrova 4",st:"w",sig:"Accountant CFS with French, starší inzerát.",
+ ceo:null,hr:[],mail:"recepcia +421 2 57271 111"},
+{seg:1,typ:"SMB",n:"Superior SDI Slovakia",loc:"BA, Kopčianska",st:"y",sig:"Teraz Procurement Operation Agent with German (1 500 €). FR historicky. 25 až 49 ľudí.",
+ ceo:null,
+ hr:[["Mgr. Natália Augustínová","HR Coordinator, tel. +421 917 949 083 (z inzerátu)",L+"nat%C3%A1lia-august%C3%ADnov%C3%A1-083308222/"]],
+ mail:"info@sdintl.com (✔ všeobecný)"},
+{seg:1,typ:"SMB",n:"Forvis Mazars, French Desk",loc:"BA, Einsteinova 21",st:"w",sig:"Bez inzerátu. French Desk pre francúzske firmy v SK.",
+ ceo:["Alena Sermeková","Managing Partner, Country Leader",L+"alena-sermekova/"],
+ hr:[["Mickaël Compagnon","Managing Partner, French Desk (profil starší, over)","https://forvismazars.com/sk/en/users/our-team/Mickael-Compagnon"]],
+ mail:"office.sk@forvismazars.com (✔ všeobecný, osobný formát firma nezverejňuje)"},
+{seg:1,typ:"SMB",n:"Accace",loc:"BA, Pribinova 40",st:"y",sig:"Junior Account & Project Manager, 1 700 až 1 900 €.",
+ ceo:["Peter Pašek","Managing Director & Partner, Accace Slovakia","https://accace.com/?p=4952"],
+ hr:[["Monika Buchová","zdieľa HR nábor Accace, rolu over",L+"monikapouperova/"]],
+ mail:"peter.pasek@accace.com, monika.buchova@accace.com, záloha monika.pouperova@accace.com, slovakia@accace.com (✔ formát overený)"},
+{seg:1,typ:"SMB",n:"Emineo Partners",loc:"BA, Hviezdoslavovo nám.",st:"y",sig:"Personal Assistant 2 000 až 2 500 €, iba EN.",ceo:null,hr:[],mail:""},
+{seg:1,typ:"SMB",n:"Ecovis Slovakia",loc:"BA",st:"w",sig:"Bez inzerátu.",
+ ceo:["Ľubomír Alezar, Branislav Laurinc","certifikovaní daňoví poradcovia, tel. +421 2 32 11 69 20","https://global.ecovis.com/?p=17214"],hr:[],mail:""},
+{seg:2,typ:"Korporát",n:"Lenovo",loc:"BA, Landererova 12",st:"g",sig:"LGFS Sales Support Specialist 1 891 až 2 768 € (24. 11.). Opakovane Sales Support s FR.",
+ ceo:null,
+ hr:[["Zuzana Veres","HR Business Partner, Bratislava Site",L+"zuzana-veres-8414a647/"],["Lenka Labajova","HR Partner, Bratislava site","https://sk.linkedin.com/in/lenka-labajova-2b009188"]],
+ mail:""},
+{seg:2,typ:"Korporát",n:"Dell Technologies",loc:"BA",st:"w",sig:"Aktuálne len pozície s nemčinou.",ceo:null,hr:[],mail:""},
+{seg:2,typ:"Korporát",n:"Klient CPL (Vendor / Retail Account Manager)",loc:"BA, hybrid",st:"y",sig:"French speaking, 2 200 až 2 750 €. Klient neuvedený.",ceo:null,
+ hr:[["Recruiter CPL","meno je v inzeráte skryté","https://cpl.com/job/vendor-account-manager-french-speaking-5"]],mail:""},
+{seg:2,typ:"SMB",n:"EUROCOC",loc:"BA, Žižkova",st:"g",sig:"Operations Specialist FR + IT + EN, 2 500 € (25. 11.). 20 až 24 ľudí.",
+ ceo:["Michal Matys","konateľ (register)","https://www.foaf.sk/36804339"],
+ hr:[["Tomáš Kokeš","COO, vedie operations (prokurista podľa registra, over)",L+"tomas-kokes/"]],
+ mail:""},
+{seg:2,typ:"SMB",n:"Sufio",loc:"BA, Jurkovičova tepláreň",st:"y",sig:"Customer Support Advisor with French 1 800 až 2 500 € (2/2026, over).",
+ ceo:["Norbert Ordog","Founder & CEO","https://getlatka.com/companies/sufio/contacts"],hr:[],mail:"cez sufio.com/jobs"},
+{seg:2,typ:"SMB",n:"Tiger Trade",loc:"BA, Ivanská cesta",st:"g",sig:"Asistent/ka špedície 1 700 € (pred mesiacom).",ceo:null,hr:[],mail:""},
+{seg:3,typ:"Korporát",n:"BNP Paribas Cardif Poisťovňa",loc:"BA, Bottova 2A",st:"g",sig:"HR Generalista od 2 000 € (pred týždňom), Team Leader likvidácie.",
+ ceo:["Ing. Zdeněk Jaroš, MBA","predseda predstavenstva a generálny riaditeľ","https://www.teraz.sk/ekonomika/najlepsie-poistenie-schopnosti-splaca/779419-clanok.html"],
+ hr:[["Karolína Urblíková","HR Assistant",L+"karol%C3%ADna-urbl%C3%ADkov%C3%A1-8135373a8/"]],
+ mail:"cardifslovakia@cardif.com (✔ všeobecný)"},
+{seg:3,typ:"Korporát",n:"Orange Slovensko",loc:"BA",st:"y",sig:"Centrála nabera (Financial Controller od 2 500 €), bez FR.",
+ ceo:["Mariusz Gatza","generálny riaditeľ a predseda predstavenstva","https://sk.linkedin.com/in/mariusz-gatza-a48365"],
+ hr:[["Magdalena Vrtova","Human Resources Director, firmu over",L+"magdalena-vrtova-9635784/"]],
+ mail:"mariusz.gatza@orange.com, magdalena.vrtova@orange.com (✔ formát overený)"},
+{seg:3,typ:"Korporát",n:"Decathlon Slovensko",loc:"BA, Pri letisku",st:"w",sig:"V minulosti presne Translations Coordinator (EN + FR).",
+ ceo:null,
+ hr:[["Veronika Garajová Gajdošíková","CPO Decathlon Slovensko, členka boardu",L+"veronika-garajov%C3%A1-gajdo%C5%A1%C3%ADkov%C3%A1-33b18b152/"]],
+ mail:""},
+{seg:3,typ:"Korporát",n:"Schneider Electric Slovakia",loc:"BA, Karadžičova",st:"y",sig:"Nabera, zatiaľ technické pozície.",ceo:null,hr:[],mail:""},
+{seg:3,typ:"SMB",n:"EFIB, Francúzska škola v Bratislave",loc:"BA, M. C. Sklodowskej 1",st:"w",sig:"Bez inzerátu. Administratíva vo FR prostredí.",
+ ceo:["Cyril Norbec","vedenie EFIB, funkciu over",L+"cyril-norbec-9436aa150/"],hr:[],mail:""},
+{seg:3,typ:"SMB",n:"Boiron Slovakia",loc:"BA",st:"w",sig:"Bez inzerátu. Malá pobočka.",ceo:null,hr:[],mail:""},
+{seg:3,typ:"SMB",n:"Legrand Slovensko",loc:"BA",st:"w",sig:"Bez inzerátu. Malá obchodná pobočka.",
+ ceo:["Jan Hupka","generálny riaditeľ Legrand Slovensko","https://www.tresor.economie.gouv.fr/Articles/2026/05/20/visite-de-l-entreprise-legrand"],hr:[],mail:""},
+{seg:3,typ:"SMB",n:"Francúzsko slovenská obchodná komora (FSOK)",loc:"BA, Klariská 14",st:"w",sig:"Kanál k členským firmám, Absolvent camp.",
+ ceo:["Miroslav Kot","prezident FSOK","https://sk.linkedin.com/in/dominique-bernard"],
+ hr:[["Pauline Gregušová","tím FSOK, funkciu over",L+"pauline-gregusova/"]],
+ mail:"bohmova@fsok.sk (✔ chargée de mission)"},
+{seg:4,typ:"SMB",n:"Medier",loc:"Remote",st:"g",sig:"CRM Localization Specialist (Slovak), full time, remote.",ceo:null,hr:[],mail:"cez Greenhouse inzerát"},
+{seg:4,typ:"SMB",n:"Translata",loc:"BA, Einsteinova 24",st:"w",sig:"Bez inzerátu. Interní projektoví manažéri.",
+ ceo:["Tomáš Polerecký","CEO & Owner",L+"tomas-polerecky-3151b54/"],
+ hr:[["Žaneta Peklanská","Head of Project Managers (nábor PM)",L+"zanetapeklanska/"]],
+ mail:"office@translata.sk (✔ všeobecný)"},
+{seg:4,typ:"SMB",n:"Aspena (pobočka BA)",loc:"BA",st:"w",sig:"Bez inzerátu. 50 až 249 ľudí.",
+ ceo:["Ján Kušnír","riaditeľ bratislavskej pobočky (podľa príspevku Aspeny, over)","https://cz.linkedin.com/in/amursvoboda"],hr:[],mail:""},
+{seg:4,typ:"SMB",n:"Etalon Translation Agency",loc:"BA, Tomášikova",st:"w",sig:"Bez inzerátu. Do 49 ľudí.",ceo:null,hr:[],mail:""},
+{seg:4,typ:"SMB",n:"Preteks",loc:"Remote",st:"y",sig:"Remote Localization PM (9/2026), full time alebo freelance, over zmluvu.",ceo:null,
+ hr:[["HR Preteks","adresa z inzerátu","https://ar.linkedin.com/in/gabriel-bogari"]],mail:"hr@preteks.eu (✔ z inzerátu)"},
+{seg:5,typ:"Verejný",n:"Mestský súd Bratislava II",loc:"BA, Drieňová 5",st:"g",sig:"Vyšší súdny úradník, koordinátor, 1 257 € (pred mesiacom).",
+ ceo:["Mgr. Anna Križáková","predsedníčka mestského súdu","https://www.registeruz.sk/cruz-public/domain/financialreport/attachment/12443785"],hr:[],mail:""},
+{seg:5,typ:"Verejný",n:"Zastúpenie Európskej komisie v SR",loc:"BA",st:"w",sig:"Teraz nič. Občas politický reporting a komunikácia.",ceo:null,hr:[],mail:"comm-rep-sk@ec.europa.eu (✔ všeobecný)"},
+{seg:5,typ:"Verejný",n:"Francúzske veľvyslanectvo",loc:"BA, Hlavné nám.",st:"w",sig:"Inzeráty pre francúzskych štátnych zamestnancov.",
+ ceo:["Nicolas Suran","veľvyslanec Francúzska na Slovensku","https://www.tresor.economie.gouv.fr/Articles/2026/05/20/visite-de-l-entreprise-legrand"],hr:[],mail:""},
+{seg:5,typ:"Verejný",n:"Institut français de Slovaquie",loc:"BA, Sedlárska 7",st:"w",sig:"Teraz nič. Komunikácia a partnerstvá sedia na jej profil.",ceo:null,
+ hr:[["Martina Saganová","kontakt pre spoluprácu a štipendiá","https://www.slovaquie.campusfrance.org/system/files/medias/documents/2025-07/Fiche_candidature_D_EN%2026.docx"]],
+ mail:"martina.saganova@institutfrancais.sk (✔)"},
+{seg:5,typ:"Verejný",n:"MZVEZ SR a Úrad vlády SR",loc:"BA",st:"w",sig:"Sledovať výberové konania prekladových útvarov.",ceo:null,hr:[],mail:""},
+{seg:6,typ:"Agentúra",n:"Talent Solutions (bývalé Adecco)",loc:"BA",st:"g",sig:"Finance Support (French), 1 575 € (1/2026) a čerstvý Financial Analyst AR FR a EN (11/2026). Klient: svetová ecommerce firma v BA.",ceo:null,
+ hr:[["Gabriela Buda","recruiterka, kontakt z inzerátu 6/2026, tel. +421 903 431 410","https://www.profesia.sk/praca/talent-solutions/O5308650"],["Silvia Hoangová","Talent Solutions","https://sk.linkedin.com/in/silvia-hoangova"]],mail:"CV cez formulár inzerátu na Profesii"},
+{seg:6,typ:"Agentúra",n:"ManpowerGroup Slovensko",loc:"BA, Landererova 12",st:"y",sig:"Finance Support FR / ES / DE / IT, 1 700 až 2 000 € (6/2026).",ceo:null,
+ hr:[["Daniela Repová","kontaktná osoba na FR inzeráte (6/2026)","https://www.profesia.sk/praca/manpowergroup-slovensko/O5310876"]],mail:"kontaktný formulár manpower.sk/sk/kontakt"},
+{seg:6,typ:"Agentúra",n:"CPL Jobs",loc:"BA, Vysoká 14",st:"y",sig:"Vendor a Retail Account Manager, French speaking, 2 200 až 2 750 €, BA hybrid.",ceo:null,
+ hr:[["Monika Kollarova","kontaktná osoba na inzerátoch CPL BA (staršie)","https://www.profesia.sk/praca/cpl-jobs/O4397043"]],mail:"CV cez cpl.com pri inzeráte (adresa na webe skrytá)"},
+{seg:6,typ:"Agentúra",n:"Grafton Recruitment a Gi Group",loc:"BA, Plynárenská 7/A",st:"y",sig:"Opakovane FR pozície vo financiách, 2 000 až 3 000 €. Teraz bez FR inzerátu.",
+ ceo:["Martin Malo","Managing Director CZ a SK","https://sk.gigroup.com/en/our-team/"],
+ hr:[["Radka Čechová","Head of Temp a Perm CZ a SK","https://sk.gigroup.com/en/our-team/"],["Zuzana Palášthy","manažérka agentúry, hovorkyňa k náboru cudzincov","https://sk.gigroup.com/wp-content/uploads/sites/23/TS_GRAFTON-a-GI-GROUP_Zamestnavanie-cudzincov-1.docx"]],mail:"odvodený: martin.malo@grafton.com (formát potvrdený len pre Grafton Baltics)"}
+];
+const lab={g:"nabera",y:"čiastočne",w:"nenabera"};
+const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=p=>`<div class="pp"><b>${e(p[0])}</b><small>${e(p[1])}</small> <a href="${e(p[2])}" target="_blank" rel="noopener">${/linkedin/.test(p[2])?'LinkedIn':'zdroj'}</a></div>`;
+const nC=R.filter(r=>r.ceo).length,nH=R.filter(r=>r.hr.length).length;
+document.getElementById('ttl').textContent=`Denisa: ${R.length} firiem, vedenie dohľadané pri ${nC} a HR pri ${nH}`;
+const mx=document.getElementById('mx');
+const cols=["Korporát","SMB","Verejný","Agentúra"];
+let h='<div class="h">Segment</div>'+cols.map(c=>`<div class="h" style="text-align:right">${c}</div>`).join('');
+for(const k in S){h+=`<div>${S[k]}</div>`+cols.map(c=>{const a=R.filter(r=>r.seg==k&&r.typ==c);return `<div><div class="n">${a.length||''}</div><div class="dots">${a.map(r=>`<i class="d ${r.st}"></i>`).join('')}</div></div>`}).join('')}
+mx.innerHTML=h;
+const seg=document.getElementById('seg');
+seg.innerHTML='<option value="">Všetky segmenty</option>'+Object.entries(S).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const f={typ:null,st:null};
+const PS=[["nova","Neoslovená"],["oslovena","Oslovená"],["odpoved","Odpovedali"],["pohovor","Pohovor"],["ponuka","Ponuka"],["zamietnuta","Zamietnutá"],["odlozena","Odložená"]];
+const id=r=>r.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+let C={},LS=null;
+try{LS=window.localStorage}catch(_){}
+try{C=JSON.parse(LS?.getItem('denisa-crm')||'{}')}catch(_){C={}}
+const ps=document.getElementById('ps');
+ps.insertAdjacentHTML('beforeend',PS.map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+function crmCell(r){const k=id(r),c=C[k]||{};const s=c.s||'nova';
+return `<div class="crm" data-k="${k}" data-s="${s}"><select aria-label="Postup">${PS.map(([v,l])=>`<option value="${v}"${v==s?' selected':''}>${l}</option>`).join('')}</select><input type="date" aria-label="Ďalší krok dňa" value="${e(c.d||'')}"><textarea placeholder="Poznámka, ďalší krok" aria-label="Poznámka">${e(c.p||'')}</textarea><span class="sv">${c.u?'uložené '+e(c.u):''}</span></div>`}
+function pipe(){const el=document.getElementById('pipe');el.innerHTML=PS.map(([k,l])=>`<span>${l}<b>${R.filter(r=>(C[id(r)]?.s||'nova')==k).length}</b></span>`).join('')}
+async function save(k,box){const c={s:box.querySelector('select').value,d:box.querySelector('input').value,p:box.querySelector('textarea').value.slice(0,2000),u:new Date().toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
+C[k]=c;box.dataset.s=c.s;const sv=box.querySelector('.sv');sv.textContent='ukladám…';
+try{LS?.setItem('denisa-crm',JSON.stringify(C))}catch(_){}
+sv.textContent='uložené '+c.u;
+pipe()}
+document.addEventListener('click',async ev=>{const c=ev.target.closest('.cp');if(!c)return;const m=c.dataset.m;try{await navigator.clipboard.writeText(m)}catch(_){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}c.textContent='skopírované ✔';setTimeout(()=>c.textContent=m,1200)});
+document.addEventListener('change',ev=>{const box=ev.target.closest('.crm');if(box)save(box.dataset.k,box)});
+function csvOut(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const rows=[["Segment","Typ","Firma","Lokalita","Nabera","CEO","HR","E-mail","Signál","Postup","Ďalší krok","Poznámka"]].concat(R.map(r=>{const c=C[id(r)]||{};return [S[r.seg],r.typ,r.n,r.loc,lab[r.st],r.ceo?r.ceo[0]+' ('+r.ceo[1]+')':'',r.hr.map(x=>x[0]+' ('+x[1]+')').join('; '),r.mail,r.sig,(PS.find(p=>p[0]==(c.s||'nova'))||[])[1],c.d||'',c.p||'']}));
+return '\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+document.getElementById('sync').textContent='Postup sa ukladá v tomto prehliadači. Na prenos do iného zariadenia použi Záloha a Obnoviť.';
+document.getElementById('csv').hidden=false;
+const dlf=(name,data,type)=>{const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+document.getElementById('csv').addEventListener('click',()=>dlf('denisa-crm.csv',csvOut(),'text/csv;charset=utf-8'));
+document.getElementById('bak').addEventListener('click',()=>dlf('denisa-crm-zaloha-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(C,null,1),'application/json'));
+document.getElementById('res').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;try{const n=JSON.parse(await f.text());if(typeof n!='object'||!n)throw 0;C=n;LS?.setItem('denisa-crm',JSON.stringify(C));pipe();draw();alert('Obnovené.')}catch(_){alert('Súbor sa nedá načítať.')}ev.target.value=''});
+const tb=document.getElementById('tb'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
+function draw(){
+const t=q.value.trim().toLowerCase();
+const a=R.filter(r=>(!seg.value||r.seg==seg.value)&&(!f.typ||r.typ==f.typ)&&(!f.st||r.st==f.st)&&(!ps.value||(C[id(r)]?.s||'nova')==ps.value)&&(!t||(JSON.stringify(r)+JSON.stringify(C[id(r)]||{})).toLowerCase().includes(t)));
+tb.innerHTML=a.map(r=>`<tr><td class="firm">${e(r.n)}<small>${e(r.loc)} · ${e(r.typ)} · ${e(S[r.seg])}</small></td><td><span class="st"><i class="d ${r.st}"></i>${lab[r.st]}</span></td><td>${r.ceo?P(r.ceo):'<span class="mute">nedohľadané</span>'}</td><td>${r.hr.length?r.hr.map(P).join(''):'<span class="mute">nedohľadané</span>'}</td><td class="mail">${r.mail?e(r.mail).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,m=>`<button class="cp" data-m="${m}" title="Kopírovať">${m}</button>`):'<span class="mute">LinkedIn správa</span>'}</td><td class="sig">${e(r.sig)}</td><td>${crmCell(r)}</td></tr>`).join('')||'<tr><td colspan="7">Nič nevyhovuje filtru.</td></tr>';
+cnt.textContent=`${a.length} z ${R.length} firiem · nabera ${a.filter(r=>r.st=='g').length}`;
+}
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.f,on=b.getAttribute('aria-pressed')!=='true';document.querySelectorAll(`.chip[data-f=${k}]`).forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));f[k]=on?b.dataset.v:null;draw()}));
+q.addEventListener('input',draw);seg.addEventListener('change',draw);ps.addEventListener('change',draw);
+pipe();
+draw();
+}
+</script>
+</body>
+</html>
